@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Password Generator</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔐 Password Generator</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-area">
+            {% for category, msg in messages %}
+            <div class="flash {{ category }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" id="genForm">
+            <div class="row">
+                <label for="length">Length</label>
+                <input type="number" name="length" id="length" min="1" value="{{ length }}" required>
+            </div>
+
+            <fieldset>
+                <legend>Character sets</legend>
+                <label><input type="checkbox" name="lower" {% if use_lower %}checked{% endif %}> Lowercase (a–z)</label>
+                <label><input type="checkbox" name="upper" {% if use_upper %}checked{% endif %}> Uppercase (A–Z)</label>
+                <label><input type="checkbox" name="digits" {% if use_digits %}checked{% endif %}> Digits (0–9)</label>
+                <label><input type="checkbox" name="special" {% if use_special %}checked{% endif %}> Special
+                    (!@#...)</label>
+            </fieldset>
+
+            <label><input type="checkbox" name="no_ambig" {% if exclude_ambiguous %}checked{% endif %}> Exclude
+                ambiguous (0 O 1 l)</label>
+
+            <label><input type="checkbox" name="save" {% if save %}checked{% endif %}> Save password to server
+                file</label>
+            <input type="text" name="label" placeholder="Optional label (e.g. Gmail)" value="{{ label }}">
+
+            <div class="actions">
+                <button type="submit" class="btn primary">Generate</button>
+                <button type="button" class="btn" id="randomQuick">Quick Random</button>
+            </div>
+        </form>
+
+        {% if result %}
+        <div class="result">
+            <h2>Generated password</h2>
+            <div class="pwd-box" id="pwdBox">{{ result }}</div>
+            <div class="meta">
+                <span>Length: <strong>{{ length }}</strong></span>
+                <span>Charset size: <strong>{{ charset_size }}</strong></span>
+                <span>Entropy: <strong>{{ entropy|round(1) }}</strong> bits</span>
+                <span>Strength: <strong class="strength">{{ strength }}</strong></span>
+            </div>
+            <div class="result-actions">
+                <button id="copyBtn" class="btn">Copy</button>
+                <button id="maskBtn" class="btn">Mask</button>
+            </div>
+        </div>
+        {% endif %}
+
+        <footer>
+            <small>Local web app • passwords.txt (if saved) is plaintext — use only locally for learning.</small>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
